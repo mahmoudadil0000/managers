@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIP Code Management System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        input, button, select {
+            padding: 10px;
+            margin: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .admin-panel, .manager-panel {
+            margin-top: 20px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: #f9f9f9;
+        }
+        .expandable-header {
+            cursor: pointer;
+            user-select: none;
+            background: #e9ecef;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+        .code-item {
+            border: 1px solid #ccc;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 4px;
+            background: white;
+        }
+        .hidden {
+            display: none;
+        }
+        .status-available { color: green; }
+        .status-used { color: orange; }
+        .status-expired { color: red; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Login Form -->
+        <div id="login-form">
+            <h2>Login</h2>
+            <div class="form-group">
+                <input type="email" id="email" placeholder="Email" required>
+            </div>
+            <div class="form-group">
+                <input type="password" id="password" placeholder="Password" required>
+            </div>
+            <button onclick="login()">Login</button>
+        </div>
+
+        <!-- Welcome Section -->
+        <div id="welcome" class="hidden">
+            <h2 id="welcome-message"></h2>
+            <button onclick="logout()">Logout</button>
+
+            <!-- Admin Panel -->
+            <div id="admin-panel" class="admin-panel hidden">
+                <h3 onclick="toggleUsersSection()" class="expandable-header">
+                    Admin Panel - All Users 
+                    <span id="users-toggle-icon">▼</span>
+                </h3>
+                <div id="users-section">
+                    <div id="users-list"></div>
+                    <h4>Managers</h4>
+                    <div id="managers-list"></div>
+                </div>
+                <hr>
+                <h4>VIP Code Management</h4>
+                <div>
+                    <select id="manager-select">
+                        <option value="">Save to Library</option>
+                    </select>
+                    <button onclick="generateVIPCode()">Generate VIP Code</button>
+                    <div id="vip-code-display"></div>
+                    <h4>All VIP Codes</h4>
+                    <div id="vip-codes-list"></div>
+                </div>
+            </div>
+
+            <!-- Manager Panel -->
+            <div id="manager-panel" class="manager-panel hidden">
+                <h3>Manager Panel</h3>
+                <h4>My VIP Codes</h4>
+                <div id="manager-vip-codes"></div>
+                <hr>
+                <h4>Use VIP Code</h4>
+                <div id="step1-check-email">
+                    <input type="email" id="check-email" placeholder="Enter user email to check">
+                    <button onclick="checkUserEmail()">Check User</button>
+                    <div id="user-check-message"></div>
+                </div>
+                <div id="step2-vip-activation" class="hidden">
+                    <p>User: <span id="confirmed-user-email"></span></p>
+                    <input type="text" id="vip-code" placeholder="Enter VIP code">
+                    <button onclick="activateVIP()">Activate VIP</button>
+                    <button onclick="goBackToStep1()">Back</button>
+                    <div id="vip-activation-message"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase Scripts -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getAuth, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+        import { getFirestore, collection, getDocs, addDoc, doc, updateDoc, query, where, orderBy } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyC7fpq7eVdxt5L5Vd22GfsU1BUMJ3Wc5oU",
+            authDomain: "nothing-ddb83.firebaseapp.com",
+            databaseURL: "https://nothing-ddb83-default-rtdb.firebaseio.com",
+            projectId: "nothing-ddb83",
+            storageBucket: "nothing-ddb83.firebasestorage.app",
+            messagingSenderId: "911669187957",
+            appId: "1:911669187957:web:e9df63dbaf7eca46d22f3c",
+            measurementId: "G-2TPPCSQCRG"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Make Firebase available globally
+        window.firebaseAuth = auth;
+        window.firebaseDb = db;
+        window.firebaseCollections = { collection, getDocs, addDoc, doc, updateDoc, query, where, orderBy };
+        window.firebaseAuth2 = { signInWithEmailAndPassword, signOut };
+
+        // Admin email
+        const ADMIN_EMAIL = 'mahmod.adil2001@gmail.com';
+        window.ADMIN_EMAIL = ADMIN_EMAIL;
+    </script>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
