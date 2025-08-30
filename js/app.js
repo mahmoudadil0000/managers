@@ -294,7 +294,18 @@ async function previewManagerCodes(managerEmail, managerName) {
             codes.push({ id: doc.id, ...doc.data() });
         });
 
-        const preview = codes.map(code => `${code.code} [${code.used ? 'Used' : 'Available'}]`).join('\n');
+        const preview = codes.map(code => {
+            let status = 'Available';
+            if (code.expired) {
+                status = 'Expired';
+            } else if (code.used) {
+                status = 'Used';
+            }
+            
+            const createdDate = new Date(code.createdAt).toLocaleDateString('en-CA'); // YYYY/MM/DD format
+            return `${code.code} [${status}] - Produced: ${createdDate}`;
+        }).join('\n');
+        
         alert(`Preview for ${managerName}:\n${preview || 'No VIP codes assigned.'}`);
     } catch (error) {
         console.error('Error loading manager VIP codes for preview:', error);
