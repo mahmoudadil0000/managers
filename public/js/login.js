@@ -82,6 +82,7 @@ async function loadUsers() {
             `<div style="border: 1px solid #ccc; padding: 10px; margin: 5px 0;">
                 <strong>${manager.name}</strong> - ${manager.email}
                 <button onclick="previewManagerCodes('${manager.email}', '${manager.name}')" style="margin-left: 10px; background: #007bff; color: white; padding: 5px 10px; border: none; cursor: pointer;">Preview</button>
+                <button onclick="loginAsManager('${manager.email}')" style="margin-left: 10px; background: #28a745; color: white; padding: 5px 10px; border: none; cursor: pointer;">Login</button>
                 <br><small>Promoted: ${new Date(manager.promotedAt).toLocaleString()}</small>
             </div>`
         ).join('');
@@ -418,6 +419,40 @@ function toggleUsersSection() {
     } else {
         usersSection.style.display = 'none';
         toggleIcon.textContent = '▶';
+    }
+}
+
+async function loginAsManager(managerEmail) {
+    try {
+        const response = await fetch('/api/auth', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: managerEmail, password: '000000' })
+        });
+
+        const result = await response.json();
+
+        if (result.success && result.role === 'manager') {
+            currentUserEmail = managerEmail;
+
+            // Save login state to localStorage
+            localStorage.setItem('currentUser', managerEmail);
+            localStorage.setItem('userRole', 'manager');
+
+            // Hide admin panel and show manager panel
+            document.getElementById('admin-panel').style.display = 'none';
+            document.getElementById('manager-panel').style.display = 'block';
+            document.getElementById('welcome-message').textContent = `Logged in as Manager: ${managerEmail}`;
+
+            await loadManagerVIPCodes();
+            
+            alert(`Successfully logged in as ${managerEmail}`);
+        } else {
+            alert('Failed to login as manager');
+        }
+    } catch (error) {
+        alert('Login failed');
+        console.error('Error logging in as manager:', error);
     }
 }
 
